@@ -33,19 +33,33 @@ Flutter -> DigiPOST Laravel API -> Finpay SNAP
 - Flutter 3.x, Dart 3.x
 - For production: TLS, secret manager/KMS, queue, rate limits, audit logs, callback IP/signature validation.
 
-## Install backend overlay
-1. Create project: `composer create-project laravel/laravel digipost-finpay "^12.0"`
-2. Copy this package's `backend/app`, `backend/config/finpay.php`, `backend/routes/api.php`,
-   `backend/database/migrations/*`, and `.env.example` values into the Laravel project.
-3. Merge the `routes/api.php` routes into your existing API routes (do not overwrite your existing routes).
-4. Add config values to `.env`.
-5. Run:
-   ```bash
+## Run locally on Windows
+The `backend/` directory is a complete Laravel 12 project and `flutter/` is a runnable Flutter
+application. The demo uses the `db_digipost` MySQL database and mock Finpay responses by default.
+
+1. Install PHP 8.2+ with `pdo_mysql`, Composer, Flutter 3.x, and MySQL.
+2. In `backend/.env`, set `DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_PORT=3306`,
+   `DB_DATABASE=db_digipost`, `DB_USERNAME`, `DB_PASSWORD`, and a local
+   `DIGIPOST_DEMO_KEY`. Keep `FINPAY_MOCK=true` for the demo.
+3. Start the API in one terminal:
+   ```powershell
+   cd backend
+   composer install
+   php artisan key:generate
    php artisan migrate
-   php artisan config:clear
    php artisan serve --host=0.0.0.0 --port=8000
    ```
-6. Mock test:
+4. Start Flutter Web in another terminal:
+   ```powershell
+   cd flutter
+   flutter pub get
+   flutter run -d chrome --dart-define=DIGIPOST_DEMO_KEY=change-this-demo-key
+   ```
+   Set `API_BASE_URL` with `--dart-define` if Laravel is not at `http://127.0.0.1:8000/api`.
+   For an Android emulator, use `--dart-define=API_BASE_URL=http://10.0.2.2:8000/api`.
+   Never use the sample demo key outside local testing; do not commit `.env`.
+
+5. Mock API test:
    ```bash
    curl -X POST http://127.0.0.1:8000/api/finpay/v1/emoney/inquiry \
      -H "Content-Type: application/json" \

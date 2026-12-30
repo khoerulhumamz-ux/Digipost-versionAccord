@@ -1,12 +1,10 @@
 import 'dart:convert';
+
 import 'package:http/http.dart' as http;
 
 class FinpayApi {
-  FinpayApi({
-    required this.baseUrl,
-    required this.demoKey,
-    http.Client? client,
-  }) : _client = client ?? http.Client();
+  FinpayApi({required this.baseUrl, required this.demoKey, http.Client? client})
+    : _client = client ?? http.Client();
 
   final String baseUrl; // e.g. http://10.0.2.2:8000/api
   final String demoKey;
@@ -50,7 +48,7 @@ class FinpayApi {
   }) async {
     return _post('/finpay/v1/emoney/topup-status', {
       'partnerReferenceNo': partnerReferenceNo,
-      if (originalReferenceNo != null) 'originalReferenceNo': originalReferenceNo,
+      'originalReferenceNo': originalReferenceNo,
     });
   }
 
